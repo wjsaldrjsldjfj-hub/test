@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>디지몬으로 보는 오늘의 운세</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background-color: #FFFDF0;
+      color: #4A3B32;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .main-container {
+      background: #FFFFFF;
+      border: 4px solid #F9E79F;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(214, 137, 16, 0.12);
+      max-width: 720px;
+      width: 100%;
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .header-title {
+      font-size: 2.2rem;
+      color: #D35400;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .header-desc {
+      font-size: 1.15rem;
+      color: #7D6608;
+      margin-bottom: 28px;
+      word-break: keep-all;
+      line-height: 1.5;
+    }
+
+    /* 운세 버튼 그리드 */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .fortune-btn {
+      background-color: #FEF9E7;
+      border: 2px solid #F5CBA7;
+      border-radius: 18px;
+      padding: 18px 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #5D4037;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      word-break: keep-all;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 95px;
+    }
+
+    .fortune-btn:hover {
+      background-color: #FDEBD0;
+      transform: translateY(-3px);
+      border-color: #E59866;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    .fortune-btn .btn-icon {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    /* 결과 화면 */
+    #result-view {
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fortune-badge {
+      display: inline-block;
+      background-color: #F9E79F;
+      color: #7D6608;
+      padding: 8px 20px;
+      border-radius: 25px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .digimon-avatar {
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 18px;
+      background-color: #FEF9E7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 5px solid #F9E79F;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+    }
+
+    .digimon-avatar svg {
+      width: 120px;
+      height: 120px;
+    }
+
+    .digimon-title {
+      font-size: 2rem;
+      color: #E67E22;
+      margin-bottom: 18px;
+      font-weight: 800;
+    }
+
+    .reason-box {
+      background-color: #FEF9E7;
+      border-left: 6px solid #F39C12;
+      padding: 20px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      text-align: left;
+      margin-bottom: 22px;
+      color: #3E2723;
+      word-break: keep-all;
+    }
+
+    .match-box {
+      background-color: #FFF2F2;
+      border: 2px dashed #E74C3C;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.1rem;
+      color: #78281F;
+      margin-bottom: 28px;
+      word-break: keep-all;
+    }
+
+    .match-box strong {
+      color: #C0392B;
+      font-size: 1.15rem;
+    }
+
+    .reset-btn {
+      background-color: #F39C12;
+      color: #FFFFFF;
+      border: none;
+      padding: 16px 36px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 35px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 5px 15px rgba(243, 156, 18, 0.35);
+    }
+
+    .reset-btn:hover {
+      background-color: #D68910;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(243, 156, 18, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-container">
+    <!-- 선택 화면 -->
+    <div id="selection-view">
+      <h1 class="header-title">✨ 디지몬 오늘의 운세 ✨</h1>
+      <p class="header-desc">오늘 끌리는 기분이나 마음 상태를 하나 골라보세요.<br>나와 꼭 맞는 파트너 디지몬이 찾아옵니다!</p>
+      <div class="grid-container" id="button-grid"></div>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="result-view">
+      <div class="fortune-badge" id="selected-fortune-title">오늘의 기분</div>
+      <div class="digimon-avatar" id="digimon-svg-box"></div>
+      <h2 class="digimon-title" id="digimon-name">디지몬 이름</h2>
+      <div class="reason-box" id="digimon-reason">어울리는 이유가 들어가는 공간입니다.</div>
+      <div class="match-box">
+        ❤️ <strong>찰떡궁합 운세:</strong> <span id="digimon-match">상대 운세</span>
+      </div>
+      <button class="reset-btn" onclick="resetFortune()">🔄 다시 고르기</button>
+    </div>
+  </div>
+
+  <script>
+    // 16가지 운세 & 디지몬 데이터 (외부 이미지 없이 브라우저 단독 실행 가능한 SVG 포함)
+    const fortunes = [
+      {
+        id: 1,
+        title: "열정 폭발하는 날",
+        icon: "🔥",
+        digimon: "아구몬",
+        reason: "불꽃같은 에너지와 거침없는 도전 정신이 솟구치는 하루입니다!\n실패를 두려워하지 않고 직진하는 아구몬처럼 과감하게 도전하면 큰 성과를 얻을 수 있습니다.",
+        match: "용기가 솟구치는 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#FF8C00"/><ellipse cx="38" cy="42" rx="6" ry="9" fill="#FFF"/><ellipse cx="62" cy="42" rx="6" ry="9" fill="#FFF"/><circle cx="38" cy="42" r="4" fill="#2E7D32"/><circle cx="62" cy="42" r="4" fill="#2E7D32"/><path d="M 38 65 Q 50 78 62 65" stroke="#5D4037" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="30,22 36,30 24,30" fill="#E65100"/><polygon points="70,22 76,30 64,30" fill="#E65100"/></svg>`
+      },
+      {
+        id: 2,
+        title: "조용히 신중해지는 날",
+        icon: "🌙",
+        digimon: "파피몬",
+        reason: "조급하게 서두르기보다 주변을 차분히 살피고 내실을 다지기 좋은 날입니다.\n따뜻한 가죽을 두르고 속 깊은 생각을 이어가는 파피몬처럼 신중한 태도가 좋은 결과를 가져옵니다.",
+        match: "지혜가 필요한 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#E0F7FA"/><polygon points="50,8 42,32 58,32" fill="#0288D1"/><ellipse cx="38" cy="48" rx="5" ry="7" fill="#424242"/><ellipse cx="62" cy="48" rx="5" ry="7" fill="#424242"/><path d="M 42 66 Q 50 72 58 66" stroke="#0288D1" stroke-width="3" fill="none"/><path d="M 25 35 Q 15 50 25 65" stroke="#0288D1" stroke-width="4" fill="none"/></svg>`
+      },
+      {
+        id: 3,
+        title: "지혜가 필요한 날",
+        icon: "💡",
+        digimon: "텐토몬",
+        reason: "호기심과 탐구심이 번뜩여 복잡한 문제의 해결책을 쉽게 찾아낼 수 있습니다.\n박학다식하고 재치 넘치는 텐토몬처럼 명쾌하고 똑똑한 아이디어가 빛을 발할 것입니다.",
+        match: "성실하게 노력하는 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#E53935"/><circle cx="36" cy="44" r="8" fill="#7CB342"/><circle cx="64" cy="44" r="8" fill="#7CB342"/><line x1="32" y1="20" x2="22" y1="8" stroke="#333" stroke-width="3"/><line x1="68" y1="20" x2="78" y1="8" stroke="#333" stroke-width="3"/><path d="M 40 68 Q 50 75 60 68" stroke="#FFF" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 4,
+        title: "승부수가 필요한 날",
+        icon: "⚡",
+        digimon: "브이몬",
+        reason: "당당한 승부욕과 어떤 난관도 뚫고 나갈 불굴의 의지가 솟구치는 날입니다.\n이마의 V 표식처럼 언제나 승리를 향해 나아가는 브이몬의 에너지로 원하는 바를 쟁취해보세요.",
+        match: "열정 폭발하는 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#1E88E5"/><path d="M 40 22 L 50 40 L 60 22 L 54 22 L 50 32 L 46 22 Z" fill="#FDD835"/><ellipse cx="36" cy="52" rx="6" ry="8" fill="#E53935"/><ellipse cx="64" cy="52" rx="6" ry="8" fill="#E53935"/><path d="M 40 70 Q 50 78 60 70" stroke="#FFF" stroke-width="4" fill="none"/></svg>`
+      },
+      {
+        id: 5,
+        title: "사랑과 포용의 날",
+        icon: "💛",
+        digimon: "가트몬",
+        reason: "소중한 사람들을 따뜻하게 품어주고 끈끈한 우정과 사랑을 나누기에 최고의 날입니다.\n야무지고 다정한 가트몬처럼 주변에 따뜻한 감동과 큰 행복을 전할 수 있습니다.",
+        match: "희망과 힐링의 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#FAFAFA"/><polygon points="20,15 35,32 15,40" fill="#7B1FA2"/><polygon points="80,15 65,32 85,40" fill="#7B1FA2"/><ellipse cx="36" cy="48" rx="6" ry="8" fill="#212121"/><ellipse cx="64" cy="48" rx="6" ry="8" fill="#212121"/><polygon points="50,58 46,54 54,54" fill="#FF8A80"/><path d="M 42 66 Q 50 72 58 66" stroke="#424242" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 6,
+        title: "희망과 힐링의 날",
+        icon: "🍀",
+        digimon: "파타몬",
+        reason: "지친 마음이 깨끗하게 치유되고 다시 힘차게 일어설 긍정 에너지가 찾아옵니다.\n하늘을 두둥실 날아다니는 순수한 파타몬처럼 밝고 평온한 기운이 당신을 감싸줍니다.",
+        match: "사랑과 포용의 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#FB8C00"/><path d="M 12 35 C -5 20 20 10 32 30 Z" fill="#8D6E63"/><path d="M 88 35 C 105 20 80 10 68 30 Z" fill="#8D6E63"/><ellipse cx="38" cy="52" rx="5" ry="7" fill="#3E2723"/><ellipse cx="62" cy="52" rx="5" ry="7" fill="#3E2723"/><path d="M 42 66 Q 50 74 58 66" stroke="#3E2723" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 7,
+        title: "자연스러운 매력의 날",
+        icon: "🌸",
+        digimon: "팔몬",
+        reason: "솔직하고 순수한 모습이 주변 사람들에게 환한 미소를 선물하는 날입니다.\n머리 위에 피어난 매력적인 꽃처럼 당신만의 유쾌한 개성과 매력이 환하게 피어납니다.",
+        match: "감성이 풍부한 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#7CB342"/><path d="M 50 10 C 35 25 35 35 50 40 C 65 35 65 25 50 10 Z" fill="#EC407A"/><ellipse cx="36" cy="52" rx="5" ry="7" fill="#212121"/><ellipse cx="64" cy="52" rx="5" ry="7" fill="#212121"/><path d="M 40 68 Q 50 78 60 68" stroke="#333" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 8,
+        title: "유쾌하고 시원한 날",
+        icon: "🌊",
+        digimon: "쉬라몬",
+        reason: "탁 트인 바다처럼 시원시원하고 즐거운 소통이 이어지는 만사형통의 날입니다.\n어디서나 당당하고 밝은 쉬라몬처럼 기분 좋은 웃음과 흥겨운 모험이 펼쳐집니다.",
+        match: "자유를 꿈꾸는 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#ECEFF1"/><path d="M 40 18 Q 50 5 60 18 Q 50 28 40 18 Z" fill="#D32F2F"/><ellipse cx="36" cy="50" rx="5" ry="7" fill="#1565C0"/><ellipse cx="64" cy="50" rx="5" ry="7" fill="#1565C0"/><path d="M 40 68 Q 50 76 60 68" stroke="#37474F" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 9,
+        title: "애정이 깊어지는 날",
+        icon: "🕊️",
+        digimon: "피요몬",
+        reason: "상대방을 향한 진심 어린 배려와 애정이 신뢰로 돌아오는 따뜻한 하루입니다.\n피요몬처럼 솔직하게 마음을 표현하면 다정한 인연들과 더 깊은 관계를 맺을 수 있습니다.",
+        match: "희망과 힐링의 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#F48FB1"/><polygon points="50,12 42,32 58,32" fill="#D81B60"/><polygon points="44,58 56,58 50,72" fill="#FBC02D"/><ellipse cx="36" cy="48" rx="5" ry="7" fill="#212121"/><ellipse cx="64" cy="48" rx="5" ry="7" fill="#212121"/></svg>`
+      },
+      {
+        id: 10,
+        title: "용기가 솟구치는 날",
+        icon: "🦖",
+        digimon: "길몬",
+        reason: "호기심과 함께 순수한 용기가 감돌아 새로운 도전에 망설임이 사라집니다.\n귀엽지만 강력한 잠재력을 지닌 길몬처럼 내면의 힘을 믿고 눈앞의 과제를 씩씩하게 풀어보세요.",
+        match: "승부수가 필요한 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#E53935"/><ellipse cx="36" cy="48" rx="6" ry="8" fill="#FBC02D"/><ellipse cx="64" cy="48" rx="6" ry="8" fill="#FBC02D"/><circle cx="36" cy="48" r="3" fill="#212121"/><circle cx="64" cy="48" r="3" fill="#212121"/><path d="M 40 66 Q 50 74 60 66" stroke="#212121" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 11,
+        title: "고요한 직관의 날",
+        icon: "🦊",
+        digimon: "레나몬",
+        reason: "어지러운 유혹에 흔들리지 않고 날카로운 직관으로 본질을 꿰뚫어 보는 날입니다.\n쿨하고 명착한 레나몬처럼 평정심을 유지하면 최고의 선택을 내릴 수 있습니다.",
+        match: "조용히 신중해지는 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#FBC02D"/><polygon points="20,12 38,32 18,42" fill="#FBC02D"/><polygon points="80,12 62,32 82,42" fill="#FBC02D"/><ellipse cx="36" cy="50" rx="4" ry="8" fill="#212121"/><ellipse cx="64" cy="50" rx="4" ry="8" fill="#212121"/><polygon points="50,60 46,56 54,56" fill="#212121"/></svg>`
+      },
+      {
+        id: 12,
+        title: "느긋하고 편안한 날",
+        icon: "☕",
+        digimon: "테리어몬",
+        reason: "'모만타이(문제없어~)'를 외치며 여유롭고 느긋한 마음으로 휴식하기 좋습니다.\n테리어몬의 수월하고 무던한 에너지 덕분에 복잡했던 고민도 알아서 편안하게 풀려납니다.",
+        match: "자연스러운 매력의 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#F5F5F5"/><polygon points="50,10 44,28 56,28" fill="#4CAF50"/><ellipse cx="36" cy="50" rx="5" ry="7" fill="#212121"/><ellipse cx="64" cy="50" rx="5" ry="7" fill="#212121"/><path d="M 42 64 Q 50 70 58 64" stroke="#4CAF50" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 13,
+        title: "성실하게 노력하는 날",
+        icon: "🌱",
+        digimon: "로프몬",
+        reason: "묵묵히 기울인 정성과 노력이 차곡차곡 쌓여 튼튼한 열매를 맺게 되는 날입니다.\n얌전하지만 은근히 단단한 로프몬처럼 꾸준한 자세가 사람들의 인정을 이끌어냅니다.",
+        match: "지혜가 필요한 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#D7CCC8"/><polygon points="38,10 34,26 44,26" fill="#8D6E63"/><polygon points="50,8 46,26 54,26" fill="#8D6E63"/><polygon points="62,10 56,26 66,26" fill="#8D6E63"/><ellipse cx="36" cy="50" rx="5" ry="7" fill="#3E2723"/><ellipse cx="64" cy="50" rx="5" ry="7" fill="#3E2723"/><path d="M 42 64 Q 50 70 58 64" stroke="#8D6E63" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 14,
+        title: "반전 유쾌함의 날",
+        icon: "🎭",
+        digimon: "임프몬",
+        reason: "장난기 가득하지만 위기의 순간 톡톡 튀는 아이디어로 반전을 선사할 기회의 날입니다.\n임프몬처럼 솔직하고 솔솔 재미를 주는 위트로 좌중의 분위기를 반전시켜 보세요.",
+        match: "유쾌하고 시원한 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#7E57C2"/><polygon points="22,18 36,32 16,38" fill="#512DA8"/><polygon points="78,18 64,32 84,38" fill="#512DA8"/><ellipse cx="36" cy="48" rx="6" ry="8" fill="#FBC02D"/><ellipse cx="64" cy="48" rx="6" ry="8" fill="#FBC02D"/><path d="M 38 66 Q 50 78 62 66" stroke="#D32F2F" stroke-width="4" fill="none"/></svg>`
+      },
+      {
+        id: 15,
+        title: "자유를 꿈꾸는 날",
+        icon: "🎈",
+        digimon: "쿠루몬",
+        reason: "어린아이와 같은 순수한 마음에 놀라운 진화와 기적이 찾아오는 신기한 날입니다.\n쿠루몬의 밝고 맑은 에너지 덕분에 생각지도 못한 행운이 상상 이상으로 찾아옵니다.",
+        match: "느긋하고 편안한 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#FFFFFF"/><polygon points="50,18 40,36 60,36" fill="#4CAF50"/><ellipse cx="36" cy="50" rx="6" ry="9" fill="#29B6F6"/><ellipse cx="64" cy="50" rx="6" ry="9" fill="#29B6F6"/><path d="M 42 66 Q 50 74 58 66" stroke="#333" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: 16,
+        title: "감성이 풍부한 날",
+        icon: "🔮",
+        digimon: "위자몬",
+        reason: "섬세한 감수성과 신비로운 직관이 빛을 발하며 우정과 신뢰가 한층 깊어집니다.\n위자몬처럼 묵묵히 상대방의 곁을 지켜주는 든든한 태도가 감동적인 순간을 만들어 냅니다.",
+        match: "고요한 직관의 날",
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="34" fill="#FFA726"/><polygon points="50,5 20,40 80,40" fill="#5C6BC0"/><circle cx="50" cy="22" r="5" fill="#FBC02D"/><ellipse cx="36" cy="56" rx="4" ry="7" fill="#212121"/><ellipse cx="64" cy="56" rx="4" ry="7" fill="#212121"/><path d="M 42 70 Q 50 76 58 70" stroke="#5D4037" stroke-width="3" fill="none"/></svg>`
+      }
+    ];
+
+    // 페이지 로드시 16개 운세 버튼 생성
+    function initButtons() {
+      const grid = document.getElementById("button-grid");
+      fortunes.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "fortune-btn";
+        btn.onclick = () => showResult(item);
+        btn.innerHTML = `<span class="btn-icon">${item.icon}</span><span>${item.title}</span>`;
+        grid.appendChild(btn);
+      });
+    }
+
+    // 결과 표시
+    function showResult(item) {
+      document.getElementById("selection-view").style.display = "none";
+      document.getElementById("result-view").style.display = "block";
+
+      document.getElementById("selected-fortune-title").innerText = `${item.icon} ${item.title}`;
+      document.getElementById("digimon-svg-box").innerHTML = item.svg;
+      document.getElementById("digimon-name").innerText = item.digimon;
+      document.getElementById("digimon-reason").innerText = item.reason;
+      document.getElementById("digimon-match").innerText = item.match;
+
+      // 페이지 상단으로 스크롤
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 초기화 (다시 고르기)
+    function resetFortune() {
+      document.getElementById("result-view").style.display = "none";
+      document.getElementById("selection-view").style.display = "block";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 초기 실행
+    window.onload = initButtons;
+  </script>
+
+</body>
+</html>
